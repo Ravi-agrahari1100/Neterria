@@ -14,7 +14,7 @@ const Header = () => {
   const [menuOpened, setMenuOpened] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   const location = useLocation()
-  const { user,navigate } = useAppContext()
+  const { user,navigate , isOwner, setShowAgencyReg} = useAppContext()
   
   const { openSignIn } = useClerk() // ✅ must call as a function
 
@@ -85,6 +85,14 @@ const Header = () => {
 
           {/* Right section */}
           <div className="flex sm:flex-1 items-center sm:justify-end gap-x-4 sm:gap-x-8">
+           
+            <div>
+               {user && (
+               <button onClick={()=>isOwner ? navigate('/owner') : setShowAgencyReg(true)} className={`btn-outline px-2 py-1 text-xs font-semibold ${!active && "text-primary ring-primary bg-transparent hover:text-black"} bg-secondary/10 hover:bg-white`}>
+                {isOwner ? "Dashboard" : "Register Agency"}
+               </button>
+               )}
+            </div>
             {/* Searchbar */}
             <div className="relative hidden xl:flex items-center">
               <div

@@ -14,6 +14,7 @@ import Sidebar from "./components/owner/Sidebar"
 import AddProperty from './pages/owner/AddProperty'
 import ListProperty from './pages/owner/ListProperty'
 import Dashboard from './pages/owner/Dashboard'
+import { Toaster } from 'react-hot-toast'
 
 const App = () => {
   const location = useLocation()
@@ -24,6 +25,7 @@ const App = () => {
     <main>
       {!isOwnerPath && <Header />}
       {!ShowAgencyReg && <AgencyReg/>}
+      <Toaster position='bottom-right' />
       <Routes>
          <Route path='/' element={<Home />}/>
          <Route path='/listing' element={<Listing />}/>

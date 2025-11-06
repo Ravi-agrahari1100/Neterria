@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useAppContext } from "../context/AppContext";
 import { assets, cities } from "../assets/data";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { useAuth } from "@clerk/clerk-react";
 
 const AgencyReg = () => {
-  const { setShowAgencyReg } = useAppContext();
+  const { setShowAgencyReg, setIsOwner } = useAppContext();
+  const { getToken } = useAuth(); // ✅ Correct way to access Clerk token
 
   // ✅ local show/hide control
   const [showForm, setShowForm] = useState(false);
 
-  // Open form automatically when component renders first time
+  // Open form automatically when component mounts
   useEffect(() => {
     setShowForm(true);
   }, []);
@@ -20,11 +24,39 @@ const AgencyReg = () => {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
 
-  const handleSubmit = (e) => {
+  // ✅ Submit handler (send to backend)
+  const onSubmitHandler = async (e) => {
     e.preventDefault();
-    const formData = { name, email, contact, address, city };
-    console.log("✅ Agency Registered:", formData);
-    setShowForm(false); // close on submit
+
+    try {
+      const token = await getToken();
+
+      const { data } = await axios.post(
+        "/api/agency/register",
+        { name, email, contact, address, city },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (data.success) {
+        toast.success("Agency registered successfully!");
+        setIsOwner(true); // mark user as owner
+        closeForm(); // close form smoothly
+      } else {
+        toast.error(data.message || "Registration failed!");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    }
+  };
+
+  // ✅ Close form handler
+  const closeForm = () => {
+    setShowForm(false);
+    setTimeout(() => setShowAgencyReg(false), 300); // small delay for animation
   };
 
   // ✅ if showForm is false, nothing renders
@@ -32,12 +64,12 @@ const AgencyReg = () => {
 
   return (
     <div
-      onClick={() => setShowForm(false)} // click outside closes
+      onClick={closeForm} // click outside closes
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 animate-fadeIn"
     >
       <form
         onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
+        onSubmit={onSubmitHandler}
         className="flexCenter bg-white rounded-xl max-w-4xl w-full max-md:mx-4 relative overflow-hidden animate-scaleIn"
       >
         {/* Left Side Image */}
@@ -48,13 +80,13 @@ const AgencyReg = () => {
         />
 
         {/* Right Side Form */}
-        <div className="flex flex-col md:w-1/2 p-8 md:p-10 ">
+        <div className="flex flex-col md:w-1/2 p-8 md:p-10 relative">
           {/* ✅ Close Button */}
           <img
             src={assets.close}
             alt="Close"
-            onClick={() => setShowForm(false)}
-            className="absolute top-4 right-4 h-6 w-6 p-1 cursor-pointer bg-secondary/50 rounded-full shadow-md "
+            onClick={closeForm}
+            className="absolute top-4 right-4 h-6 w-6 p-1 cursor-pointer bg-secondary/50 rounded-full shadow-md"
           />
 
           <h3 className="h3 mb-6">Register Agency</h3>
